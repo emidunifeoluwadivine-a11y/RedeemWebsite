@@ -1,0 +1,1037 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap");
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  background: #050505;
+  color: white;
+}
+
+/* =========================================================
+   FULL CAMPOUT BACKGROUND
+========================================================= */
+
+.app {
+  min-height: 100vh;
+
+  position: relative;
+
+  background-image: url("/camp-bg.png");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+
+  overflow-x: hidden;
+
+  padding: 12px 0 30px;
+}
+
+/* VERY LIGHT GLASS TINT
+   The actual camp picture remains visible. */
+
+.app::after {
+  content: "";
+
+  position: fixed;
+  inset: 0;
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 0, 120, 0.08),
+    rgba(0, 180, 255, 0.05)
+  );
+
+  pointer-events: none;
+
+  z-index: 0;
+}
+
+/* =========================================================
+   COLOR GLOW
+========================================================= */
+
+.background-glow {
+  position: fixed;
+
+  width: 280px;
+  height: 280px;
+
+  border-radius: 50%;
+
+  filter: blur(90px);
+
+  opacity: 0.22;
+
+  pointer-events: none;
+
+  z-index: 1;
+}
+
+.background-glow.pink {
+  background: #ff1684;
+
+  left: -120px;
+  top: 25%;
+}
+
+.background-glow.blue {
+  background: #00bfff;
+
+  right: -120px;
+  bottom: 15%;
+}
+
+/* =========================================================
+   MAIN WIDTH
+========================================================= */
+
+.register-wrapper {
+  position: relative;
+
+  z-index: 3;
+
+  width: min(690px, calc(100% - 24px));
+
+  margin: 0 auto;
+}
+
+/* =========================================================
+   TOP BAR
+========================================================= */
+
+.topbar {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  min-height: 64px;
+
+  padding: 9px 15px;
+
+  border-radius: 20px;
+
+  border: 1px solid rgba(255, 255, 255, 0.28);
+
+  background: rgba(8, 8, 12, 0.52);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.25),
+    inset 0 1px rgba(255, 255, 255, 0.08);
+
+  margin-bottom: 10px;
+}
+
+.r-logo {
+  width: 42px;
+  height: 42px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  font-size: 20px;
+  font-weight: 800;
+
+  background: linear-gradient(135deg, #ff1684, #ff4d00, #ffc400);
+
+  box-shadow: 0 0 22px rgba(255, 22, 132, 0.55);
+}
+
+.topbar h3 {
+  margin: 0;
+
+  font-size: 15px;
+
+  font-weight: 800;
+}
+
+.topbar p {
+  margin: 2px 0 0;
+
+  color: rgba(255, 255, 255, 0.62);
+
+  font-size: 11px;
+}
+
+/* =========================================================
+   REGISTRATION HEADER
+========================================================= */
+
+.registration-title {
+  text-align: center;
+
+  padding: 19px 22px 15px;
+
+  border-radius: 20px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  background: rgba(8, 8, 12, 0.52);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  margin-bottom: 10px;
+}
+
+.registration-title h1 {
+  margin: 0;
+
+  font-size: 32px;
+
+  line-height: 1;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+}
+
+.registration-title p {
+  margin: 8px 0 13px;
+
+  font-size: 13px;
+
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* =========================================================
+   PROGRESS BAR
+========================================================= */
+
+.progress {
+  display: flex;
+
+  gap: 6px;
+
+  width: 100%;
+}
+
+.progress span {
+  height: 5px;
+
+  flex: 1;
+
+  border-radius: 50px;
+
+  background: rgba(255, 255, 255, 0.2);
+
+  transition: all 0.4s ease;
+}
+
+.progress span.active {
+  background: linear-gradient(90deg, #ff1684, #ff3b9b);
+
+  box-shadow: 0 0 12px rgba(255, 22, 132, 0.75);
+}
+
+/* =========================================================
+   FORM CARD
+========================================================= */
+
+.form-card {
+  padding: 22px;
+
+  border-radius: 22px;
+
+  border: 1px solid rgba(255, 255, 255, 0.27);
+
+  background: linear-gradient(
+    135deg,
+    rgba(15, 15, 20, 0.68),
+    rgba(5, 10, 15, 0.58)
+  );
+
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+
+  box-shadow:
+    0 15px 45px rgba(0, 0, 0, 0.28),
+    inset 0 1px rgba(255, 255, 255, 0.06);
+
+  animation: cardIn 0.4s ease;
+}
+
+/* =========================================================
+   SECTION HEADING
+========================================================= */
+
+.section-heading {
+  display: flex;
+
+  align-items: center;
+
+  gap: 11px;
+
+  margin-bottom: 19px;
+}
+
+.number {
+  width: 40px;
+  height: 40px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  background: linear-gradient(135deg, #ff1684, #ff399b);
+
+  font-size: 16px;
+
+  font-weight: 800;
+
+  box-shadow: 0 0 20px rgba(255, 22, 132, 0.5);
+}
+
+.section-heading h2 {
+  margin: 0;
+
+  font-size: 18px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.4px;
+}
+
+.section-heading p {
+  margin: 3px 0 0;
+
+  font-size: 11px;
+
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+
+  margin-bottom: 6px;
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.7px;
+
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.field label b {
+  color: #ff1684;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+
+  outline: none;
+
+  color: white;
+
+  background: rgba(0, 0, 0, 0.42);
+
+  border-radius: 13px;
+
+  padding: 12px 14px;
+
+  font-family: inherit;
+
+  font-size: 13px;
+
+  transition: 0.25s ease;
+}
+
+.field input {
+  height: 46px;
+}
+
+.field textarea {
+  height: 78px;
+
+  resize: none;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: #ff1684;
+
+  box-shadow:
+    0 0 0 2px rgba(255, 22, 132, 0.1),
+    0 0 18px rgba(255, 22, 132, 0.15);
+}
+
+/* =========================================================
+   AGE
+========================================================= */
+
+.age-list {
+  display: flex;
+
+  gap: 7px;
+
+  overflow-x: auto;
+
+  padding-bottom: 3px;
+
+  scrollbar-width: none;
+}
+
+.age-list::-webkit-scrollbar {
+  display: none;
+}
+
+.age {
+  flex-shrink: 0;
+
+  min-width: 66px;
+
+  height: 41px;
+
+  border-radius: 999px;
+
+  border: 1px solid rgba(255, 255, 255, 0.24);
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: white;
+
+  font-family: inherit;
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition: 0.25s ease;
+}
+
+.age:hover {
+  transform: translateY(-2px);
+
+  border-color: #ff1684;
+}
+
+.age.selected {
+  background: linear-gradient(135deg, #ff1684, #ff4d9f);
+
+  border-color: transparent;
+
+  box-shadow: 0 0 18px rgba(255, 22, 132, 0.45);
+}
+
+.field small {
+  display: block;
+
+  margin-top: 7px;
+
+  color: rgba(255, 255, 255, 0.42);
+
+  font-size: 10px;
+}
+
+/* =========================================================
+   UPLOAD
+========================================================= */
+
+.upload-area,
+.receipt-upload {
+  position: relative;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-height: 170px;
+
+  padding: 18px;
+
+  border-radius: 17px;
+
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 22, 132, 0.08),
+    rgba(0, 174, 255, 0.07)
+  );
+
+  text-align: center;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  transition: 0.3s ease;
+}
+
+.upload-area:hover,
+.receipt-upload:hover {
+  border-color: #ff1684;
+
+  box-shadow: 0 0 25px rgba(255, 22, 132, 0.14);
+}
+
+.upload-area input,
+.receipt-upload input {
+  position: absolute;
+
+  inset: 0;
+
+  opacity: 0;
+
+  cursor: pointer;
+}
+
+.upload-icon {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 8px;
+
+  border-radius: 50%;
+
+  background: linear-gradient(135deg, #ff1684, #ff4d9f);
+
+  font-size: 20px;
+
+  font-weight: 800;
+}
+
+.upload-area strong,
+.receipt-upload strong {
+  font-size: 14px;
+}
+
+.upload-area span,
+.receipt-upload span {
+  margin-top: 4px;
+
+  color: rgba(255, 255, 255, 0.48);
+
+  font-size: 11px;
+}
+
+.upload-area img {
+  width: 105px;
+  height: 105px;
+
+  object-fit: cover;
+
+  border-radius: 12px;
+
+  border: 2px solid #ff1684;
+}
+
+/* =========================================================
+   PAYMENT
+========================================================= */
+
+.payment-card {
+  padding: 17px;
+
+  margin-bottom: 15px;
+
+  border-radius: 16px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 22, 132, 0.16),
+    rgba(0, 170, 255, 0.13)
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.payment-card span,
+.payment-card small {
+  display: block;
+
+  color: rgba(255, 255, 255, 0.6);
+
+  font-size: 10px;
+
+  letter-spacing: 0.8px;
+}
+
+.payment-card strong {
+  display: block;
+
+  margin: 4px 0;
+
+  font-size: 30px;
+
+  background: linear-gradient(90deg, #ff1684, #ff9d00, #00cfff);
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  color: transparent;
+}
+
+.notice {
+  padding: 12px 14px;
+
+  border-radius: 13px;
+
+  background: rgba(255, 255, 255, 0.05);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.notice strong {
+  font-size: 12px;
+}
+
+.notice p {
+  margin: 4px 0 0;
+
+  font-size: 10px;
+
+  color: rgba(255, 255, 255, 0.52);
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.buttons {
+  display: flex;
+
+  gap: 9px;
+
+  margin-top: 17px;
+}
+
+.back,
+.proceed {
+  height: 46px;
+
+  border-radius: 13px;
+
+  font-family: inherit;
+
+  font-size: 13px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition: 0.25s ease;
+}
+
+.back {
+  width: 90px;
+
+  color: white;
+
+  background: rgba(255, 255, 255, 0.1);
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.proceed {
+  flex: 1;
+
+  color: white;
+
+  border: none;
+
+  background: linear-gradient(90deg, #ff1684, #ff3b9b);
+
+  box-shadow: 0 7px 22px rgba(255, 22, 132, 0.35);
+}
+
+.back:hover,
+.proceed:hover {
+  transform: translateY(-2px);
+}
+
+.proceed:hover {
+  box-shadow: 0 10px 28px rgba(255, 22, 132, 0.55);
+}
+
+/* =========================================================
+   COMPLETE
+========================================================= */
+
+.complete {
+  text-align: center;
+
+  padding: 18px 10px;
+}
+
+.complete-icon {
+  width: 65px;
+  height: 65px;
+
+  margin: 0 auto 13px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: linear-gradient(135deg, #00d68f, #00aaff);
+
+  font-size: 30px;
+
+  box-shadow: 0 0 28px rgba(0, 214, 143, 0.4);
+}
+
+.complete h2 {
+  margin: 0;
+
+  font-size: 22px;
+}
+
+.complete p {
+  color: rgba(255, 255, 255, 0.58);
+
+  font-size: 12px;
+}
+
+.reg-number {
+  display: inline-block;
+
+  margin: 10px 0;
+
+  padding: 13px 20px;
+
+  border-radius: 13px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+
+  font-size: 22px;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+
+  color: #ff4da6;
+}
+
+.complete small {
+  display: block;
+
+  color: rgba(255, 255, 255, 0.48);
+
+  font-size: 10px;
+}
+
+/* =========================================================
+   ANIMATION
+========================================================= */
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 7px 22px rgba(255, 22, 132, 0.3);
+  }
+
+  50% {
+    box-shadow: 0 7px 32px rgba(255, 22, 132, 0.65);
+  }
+}
+
+.proceed {
+  animation: pulse 2.5s infinite;
+}
+
+/* =========================================================
+   DIFFERENT PAGE COLORS
+========================================================= */
+
+.step-1 .number,
+.step-1 .proceed {
+  background: linear-gradient(90deg, #ff1684, #ff3b9b);
+}
+
+.step-2 .number,
+.step-2 .proceed {
+  background: linear-gradient(90deg, #00a8ff, #00d9ff);
+}
+
+.step-3 .number,
+.step-3 .proceed {
+  background: linear-gradient(90deg, #8e4dff, #c26cff);
+}
+
+.step-4 .number,
+.step-4 .proceed {
+  background: linear-gradient(90deg, #ff6b00, #ffb300);
+}
+
+.step-5 .number,
+.step-5 .proceed {
+  background: linear-gradient(90deg, #00c98b, #00e5b0);
+}
+
+.step-6 .number,
+.step-6 .proceed {
+  background: linear-gradient(90deg, #ffc400, #ff8a00);
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+  .app {
+    padding: 8px 0 20px;
+
+    background-attachment: scroll;
+  }
+
+  .register-wrapper {
+    width: calc(100% - 16px);
+  }
+
+  .topbar {
+    min-height: 57px;
+
+    padding: 7px 11px;
+
+    border-radius: 16px;
+  }
+
+  .r-logo {
+    width: 37px;
+    height: 37px;
+
+    font-size: 18px;
+  }
+
+  .topbar h3 {
+    font-size: 13px;
+  }
+
+  .topbar p {
+    font-size: 9px;
+  }
+
+  .registration-title {
+    padding: 17px 15px 13px;
+
+    border-radius: 17px;
+  }
+
+  .registration-title h1 {
+    font-size: 26px;
+  }
+
+  .registration-title p {
+    margin: 6px 0 11px;
+  }
+
+  .form-card {
+    padding: 17px 13px;
+
+    border-radius: 18px;
+  }
+
+  .section-heading {
+    margin-bottom: 16px;
+  }
+
+  .section-heading h2 {
+    font-size: 15px;
+  }
+
+  .section-heading p {
+    font-size: 10px;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field input {
+    height: 44px;
+  }
+
+  .field textarea {
+    height: 72px;
+  }
+}
+
+/* =========================================
+   PAYMENT ACCOUNT DETAILS
+========================================= */
+
+.account-card {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 20px;
+
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+}
+
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.account-icon {
+  width: 42px;
+  height: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 13px;
+
+  background: linear-gradient(135deg, #00c853, #00a884);
+
+  color: white;
+  font-size: 21px;
+  font-weight: 900;
+
+  box-shadow: 0 8px 20px rgba(0, 200, 83, 0.25);
+}
+
+.account-header strong {
+  display: block;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+.account-header p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+.account-details {
+  display: grid;
+  gap: 9px;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 12px 14px;
+
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.account-row span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  opacity: 0.65;
+}
+
+.account-row strong {
+  font-size: 13px;
+  text-align: right;
+}
+
+.account-number {
+  font-size: 17px !important;
+  letter-spacing: 0.08em;
+}
+
+.transfer-warning {
+  margin-top: 15px;
+  padding: 14px;
+
+  border-radius: 14px;
+
+  background: rgba(255, 193, 7, 0.16);
+  border: 1px solid rgba(255, 193, 7, 0.4);
+}
+
+.transfer-warning strong {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.transfer-warning p {
+  margin: 0 0 5px;
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.transfer-warning small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.5;
+  opacity: 0.75;
+}
