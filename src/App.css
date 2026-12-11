@@ -1035,3 +1035,41 @@ body {
   line-height: 1.5;
   opacity: 0.75;
 }
+
+/* CONTINUE / NEXT BUTTON */
+.next {
+  width: 100%;
+  min-height: 58px;
+  padding: 16px 24px;
+  border: 0;
+  border-radius: 16px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.next:hover {
+  transform: translateY(-2px);
+  background: #000000;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.next:active {
+  transform: translateY(0);
+}
+
+.next:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
