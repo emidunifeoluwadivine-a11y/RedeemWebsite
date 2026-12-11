@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase";
 import "./Admin.css";
@@ -18,6 +17,9 @@ function Admin() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
+
+  const [adminFilter, setAdminFilter] = useState("all");
+  const [selectedGroup, setSelectedGroup] = useState(null);
 
   useEffect(() => {
     let mounted = true;
@@ -91,10 +93,12 @@ function Admin() {
       setError(result.error.message);
       setRegistrations([]);
     } else {
-      setRegistrations(result.data || []);
+      const data = result.data || [];
+
+      setRegistrations(data);
 
       if (selected) {
-        const updated = (result.data || []).find(function (item) {
+        const updated = data.find(function (item) {
           return item.id === selected.id;
         });
 
@@ -185,32 +189,38 @@ function Admin() {
     await supabase.auth.signOut();
     setSession(null);
     setSelected(null);
+    setRegistrations([]);
   }
 
-  const filteredRegistrations = useMemo(
-    function () {
-      const query = search.trim().toLowerCase();
+  /*
+   * GROUPING
+   *
+   * Registration order:
+   * 1 = Group 1
+   * 2 = Group 2
+   * 3 = Group 3
+   * 4 = Group 4
+   * 5 = Group 5
+   * 6 = Group 6
+   * 7 = Group 1
+   * 8 = Group 2
+   * etc.
+   */
+  const registrationsWithGroups = useMemo(function () {
+    const ordered = [...registrations].sort(function (a, b) {
+      const first = new Date(a.created_at || 0).getTime();
+      const second = new Date(b.created_at || 0).getTime();
 
-      if (!query) {
-        return registrations;
-      }
+      return first - second;
+    });
 
-      return registrations.filter(function (registration) {
-        const values = [
-          registration.full_name,
-          registration.registration_number,
-          registration.phone,
-          registration.church_name,
-          registration.parish,
-        ];
-
-        return values.filter(Boolean).some(function (value) {
-          return String(value).toLowerCase().includes(query);
-        });
-      });
-    },
-    [registrations, search]
-  );
+    return ordered.map(function (registration, index) {
+      return {
+        ...registration,
+        group_number: (index % 6) + 1,
+      };
+    });
+  }, [registrations]);
 
   const total = registrations.length;
 
@@ -226,10 +236,116 @@ function Admin() {
     return item.payment_status === "rejected";
   }).length;
 
+  const totalAmountPaid = confirmed * 5000;
+
+  const groupCounts = [1, 2, 3, 4, 5, 6].map(function (groupNumber) {
+    return {
+      number: groupNumber,
+      count: registrationsWithGroups.filter(function (registration) {
+        return registration.group_number === groupNumber;
+      }).length,
+    };
+  });
+
+  const filteredRegistrations = useMemo(
+    function () {
+      const query = search.trim().toLowerCase();
+
+      return registrationsWithGroups.filter(function (registration) {
+        const values = [
+          registration.full_name,
+          registration.registration_number,
+          registration.phone,
+          registration.church_name,
+          registration.parish,
+          registration.guardian_name,
+          registration.coordinator_name,
+          "group " + registration.group_number,
+        ];
+
+        const matchesSearch =
+          !query ||
+          values.filter(Boolean).some(function (value) {
+            return String(value).toLowerCase().includes(query);
+          });
+
+        let matchesFilter = true;
+
+        if (adminFilter === "pending") {
+          matchesFilter = registration.payment_status === "pending";
+        }
+
+        if (adminFilter === "confirmed") {
+          matchesFilter = registration.payment_status === "confirmed";
+        }
+
+        if (adminFilter === "rejected") {
+          matchesFilter = registration.payment_status === "rejected";
+        }
+
+        if (adminFilter === "paid") {
+          matchesFilter = registration.payment_status === "confirmed";
+        }
+
+        if (adminFilter === "group") {
+          matchesFilter =
+            registration.group_number === selectedGroup;
+        }
+
+        return matchesSearch && matchesFilter;
+      });
+    },
+    [
+      registrationsWithGroups,
+      search,
+      adminFilter,
+      selectedGroup,
+    ]
+  );
+
+  function showAll() {
+    setAdminFilter("all");
+    setSelectedGroup(null);
+  }
+
+  function showPending() {
+    setAdminFilter("pending");
+    setSelectedGroup(null);
+  }
+
+  function showConfirmed() {
+    setAdminFilter("confirmed");
+    setSelectedGroup(null);
+  }
+
+  function showRejected() {
+    setAdminFilter("rejected");
+    setSelectedGroup(null);
+  }
+
+  function showPaid() {
+    setAdminFilter("paid");
+    setSelectedGroup(null);
+  }
+
+  function showGroup(groupNumber) {
+    setAdminFilter("group");
+    setSelectedGroup(groupNumber);
+    setSelected(null);
+  }
+
+  function formatMoney(amount) {
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+      maximumFractionDigits: 0,
+    }).format(amount);
+  }
+
   if (checkingAuth) {
     return (
       <div className="admin-page">
-        <div className="admin-loading">
+        <div className="admin-empty">
           Checking admin access...
         </div>
       </div>
@@ -240,72 +356,55 @@ function Admin() {
     return (
       <div className="admin-page admin-login-page">
         <div className="admin-login-card">
-          <div className="admin-login-logo">R</div>
+          <div className="admin-brand">
+            <span className="admin-logo">R</span>
 
-          <div className="admin-login-heading">
-            <span>RCCG Rivers Province 25</span>
-            <strong>
-              Junior Church · December CampOut 2026
-            </strong>
+            <div>
+              <strong>RCCG Rivers Province 25</strong>
+              <span>
+                Junior Church · December CampOut 2026
+              </span>
+            </div>
           </div>
 
           <h1>Admin Portal</h1>
 
-          <p className="admin-login-subtitle">
-            Sign in to manage registrations and payment verification.
-          </p>
+          <p>Sign in to manage registrations and payments.</p>
 
-          <form onSubmit={login} className="admin-login-form">
-            <label>
-              Email
-              <input
-                type="email"
-                value={email}
-                onChange={function (event) {
-                  setEmail(event.target.value);
-                }}
-                placeholder="Admin email"
-                required
-              />
-            </label>
+          {loginError && (
+            <div className="admin-error">
+              {loginError}
+            </div>
+          )}
 
-            <label>
-              Password
-              <input
-                type="password"
-                value={password}
-                onChange={function (event) {
-                  setPassword(event.target.value);
-                }}
-                placeholder="Admin password"
-                required
-              />
-            </label>
+          <form onSubmit={login}>
+            <input
+              type="email"
+              placeholder="Admin email"
+              value={email}
+              onChange={function (event) {
+                setEmail(event.target.value);
+              }}
+              required
+            />
 
-            {loginError && (
-              <div className="admin-login-error">
-                {loginError}
-              </div>
-            )}
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={function (event) {
+                setPassword(event.target.value);
+              }}
+              required
+            />
 
             <button
               type="submit"
-              className="admin-login-button"
               disabled={loggingIn}
             >
-              {loggingIn ? "Signing in..." : "Sign In"}
+              {loggingIn ? "Signing In..." : "Sign In"}
             </button>
           </form>
-
-          <button
-            type="button"
-            className="admin-back-button"
-            onClick={function () {
-              window.location.href = "/";
-            }}
-          >
-            Back to Registration
-          </button>
         </div>
       </div>
     );
@@ -350,41 +449,151 @@ function Admin() {
         </div>
       </header>
 
-      {error && <div className="admin-error">{error}</div>}
+      {error && (
+        <div className="admin-error">
+          {error}
+        </div>
+      )}
 
+      {/* DASHBOARD CARDS */}
       <section className="admin-stats">
-        <div className="admin-stat-card">
+        <button
+          type="button"
+          className={
+            "admin-stat-card " +
+            (adminFilter === "all" ? "active" : "")
+          }
+          onClick={showAll}
+        >
           <span>Total Registrations</span>
           <strong>{total}</strong>
-        </div>
+        </button>
 
-        <div className="admin-stat-card">
+        <button
+          type="button"
+          className={
+            "admin-stat-card " +
+            (adminFilter === "pending" ? "active" : "")
+          }
+          onClick={showPending}
+        >
           <span>Pending Payments</span>
           <strong>{pending}</strong>
-        </div>
+        </button>
 
-        <div className="admin-stat-card">
-          <span>Confirmed</span>
+        <button
+          type="button"
+          className={
+            "admin-stat-card " +
+            (adminFilter === "confirmed" ? "active" : "")
+          }
+          onClick={showConfirmed}
+        >
+          <span>People Paid</span>
           <strong>{confirmed}</strong>
-        </div>
+        </button>
 
-        <div className="admin-stat-card">
+        <button
+          type="button"
+          className={
+            "admin-stat-card " +
+            (adminFilter === "rejected" ? "active" : "")
+          }
+          onClick={showRejected}
+        >
           <span>Rejected</span>
           <strong>{rejected}</strong>
+        </button>
+
+        <button
+          type="button"
+          className={
+            "admin-stat-card admin-money-card " +
+            (adminFilter === "paid" ? "active" : "")
+          }
+          onClick={showPaid}
+        >
+          <span>Total Amount Paid</span>
+          <strong>{formatMoney(totalAmountPaid)}</strong>
+        </button>
+      </section>
+
+      {/* GROUPS */}
+      <section className="admin-groups">
+        <div className="admin-panel-header">
+          <div>
+            <h2>Groups</h2>
+            <span>
+              Participants are assigned in registration order
+            </span>
+          </div>
+        </div>
+
+        <div className="admin-group-grid">
+          {groupCounts.map(function (group) {
+            const active =
+              adminFilter === "group" &&
+              selectedGroup === group.number;
+
+            return (
+              <button
+                type="button"
+                key={group.number}
+                className={
+                  "admin-group-card " +
+                  (active ? "active" : "")
+                }
+                onClick={function () {
+                  showGroup(group.number);
+                }}
+              >
+                <span>Group {group.number}</span>
+                <strong>{group.count}</strong>
+                <small>
+                  {group.count === 1
+                    ? "Person"
+                    : "People"}
+                </small>
+              </button>
+            );
+          })}
         </div>
       </section>
 
+      {/* MAIN CONTENT */}
       <section className="admin-content">
         <div className="admin-list-panel">
           <div className="admin-panel-header">
             <div>
-              <h2>Registrations</h2>
+              <h2>
+                {adminFilter === "group"
+                  ? "Group " + selectedGroup
+                  : adminFilter === "pending"
+                  ? "Pending Payments"
+                  : adminFilter === "confirmed"
+                  ? "Paid Participants"
+                  : adminFilter === "rejected"
+                  ? "Rejected"
+                  : "Registrations"}
+              </h2>
+
               <span>
                 {filteredRegistrations.length} records
               </span>
             </div>
+
+            {adminFilter !== "all" && (
+              <button
+                type="button"
+                onClick={showAll}
+                className="admin-refresh"
+              >
+                Show All
+              </button>
+            )}
           </div>
 
+          {/* SEARCH */}
           <input
             className="admin-search"
             type="text"
@@ -405,7 +614,9 @@ function Admin() {
             </div>
           ) : (
             <div className="admin-registration-list">
-              {filteredRegistrations.map(function (registration) {
+              {filteredRegistrations.map(function (
+                registration
+              ) {
                 const itemClass =
                   "admin-registration-item" +
                   (selected &&
@@ -437,6 +648,10 @@ function Admin() {
                         {registration.church_name ||
                           "Church not provided"}
                       </small>
+
+                      <small>
+                        Group {registration.group_number}
+                      </small>
                     </div>
 
                     <span
@@ -454,6 +669,7 @@ function Admin() {
           )}
         </div>
 
+        {/* DETAILS */}
         <div className="admin-details-panel">
           {!selected ? (
             <div className="admin-empty admin-select-message">
@@ -470,7 +686,10 @@ function Admin() {
                 <div>
                   <span>REGISTRATION DETAILS</span>
 
-                  <h2>{selected.full_name}</h2>
+                  <h2>
+                    {selected.full_name ||
+                      "Unnamed Participant"}
+                  </h2>
 
                   {selected.registration_number ? (
                     <strong className="admin-registration-number">
@@ -481,6 +700,17 @@ function Admin() {
                       Registration number pending
                     </span>
                   )}
+
+                  <strong>
+                    Group{" "}
+                    {
+                      registrationsWithGroups.find(
+                        function (item) {
+                          return item.id === selected.id;
+                        }
+                      )?.group_number
+                    }
+                  </strong>
                 </div>
 
                 <span
@@ -565,8 +795,36 @@ function Admin() {
                     {selected.emergency_contact || "—"}
                   </p>
                 </div>
+
+                <div className="admin-detail-section">
+                  <h3>Payment</h3>
+
+                  <p>
+                    <b>Amount:</b> ₦5,000
+                  </p>
+
+                  <p>
+                    <b>Status:</b>{" "}
+                    {selected.payment_status || "—"}
+                  </p>
+
+                  <p>
+                    <b>Registration Status:</b>{" "}
+                    {selected.registration_status || "—"}
+                  </p>
+
+                  <p>
+                    <b>Registered:</b>{" "}
+                    {selected.created_at
+                      ? new Date(
+                          selected.created_at
+                        ).toLocaleString()
+                      : "—"}
+                  </p>
+                </div>
               </div>
 
+              {/* FILES */}
               <div className="admin-files">
                 <h3>Uploaded Files</h3>
 
@@ -601,6 +859,7 @@ function Admin() {
                 )}
               </div>
 
+              {/* ACTIONS */}
               <div className="admin-actions">
                 {selected.payment_status === "pending" && (
                   <>
@@ -633,6 +892,10 @@ function Admin() {
                     <span>
                       Registration number:{" "}
                       {selected.registration_number}
+                    </span>
+
+                    <span>
+                      Amount paid: ₦5,000
                     </span>
                   </div>
                 )}
