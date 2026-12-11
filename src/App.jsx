@@ -3,7 +3,14 @@ import Admin from "./admin/Admin";
 import "./App.css";
 import { supabase } from "./supabase";
 
-const steps = ["Participant", "Church", "Guardian", "Photo", "Payment"];
+const steps = [
+  "Participant",
+  "Church",
+  "Guardian",
+  "Medical",
+  "Photo",
+  "Payment",
+];
 
 function App() {
   if (window.location.pathname === "/admin") {
@@ -18,21 +25,27 @@ function App() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [trackingId, setTrackingId] = useState("");
-
   const [registrationNumber, setRegistrationNumber] = useState("");
 
   const [form, setForm] = useState({
     fullName: "",
     address: "",
     phone: "",
+
     churchName: "",
     parish: "",
     coordinatorName: "",
     coordinatorPhone: "",
+    department: "",
+
     guardianName: "",
     relationship: "",
     guardianPhone: "",
     emergencyContact: "",
+
+    disability: "",
+    medications: "",
+    specialNeedsDietaryRestrictions: "",
   });
 
   const updateField = (field, value) => {
@@ -43,14 +56,16 @@ function App() {
   };
 
   const nextStep = () => {
-    if (step < 5) {
+    if (step < 6) {
       setStep(step + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const previousStep = () => {
     if (step > 1) {
       setStep(step - 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -89,7 +104,9 @@ function App() {
       throw error;
     }
 
-    const { data } = supabase.storage.from("camp-files").getPublicUrl(fileName);
+    const { data } = supabase.storage
+      .from("camp-files")
+      .getPublicUrl(fileName);
 
     return data.publicUrl;
   };
@@ -97,6 +114,7 @@ function App() {
   const submitRegistration = async () => {
     if (!receipt) {
       alert("Please upload your ₦5,000 payment receipt first.");
+      setStep(6);
       return;
     }
 
@@ -120,7 +138,7 @@ function App() {
 
     if (!photoFile) {
       alert("Please upload the participant's photo.");
-      setStep(4);
+      setStep(5);
       return;
     }
 
@@ -148,11 +166,17 @@ function App() {
           parish: form.parish.trim(),
           coordinator_name: form.coordinatorName.trim(),
           coordinator_phone: form.coordinatorPhone.trim(),
+          department: form.department.trim(),
 
           guardian_name: form.guardianName.trim(),
           relationship: form.relationship.trim(),
           guardian_phone: form.guardianPhone.trim(),
           emergency_contact: form.emergencyContact.trim(),
+
+          disability: form.disability.trim(),
+          medications: form.medications.trim(),
+          special_needs_dietary_restrictions:
+            form.specialNeedsDietaryRestrictions.trim(),
 
           photo_url: photoUrl,
           receipt_url: receiptUrl,
@@ -163,9 +187,11 @@ function App() {
         })
         .select("tracking_id, registration_number")
         .single();
+
       if (error) {
         throw error;
       }
+
       setTrackingId(registration.tracking_id);
       setRegistrationNumber(registration.registration_number);
       setSubmitted(true);
@@ -175,17 +201,12 @@ function App() {
       alert(
         `Registration could not be submitted.\n\n${
           error?.message || "Please try again."
-        }`,
+        }`
       );
     } finally {
       setSubmitting(false);
     }
   };
-
-  /* =========================================
-     PAYMENT SUBMITTED
-     NO REGISTRATION NUMBER YET
-  ========================================= */
 
   if (submitted) {
     return (
@@ -199,7 +220,6 @@ function App() {
 
             <div>
               <h3>RCCG RIVERS PROVINCE 25</h3>
-
               <p>Junior Church · December CampOut 2026</p>
             </div>
           </header>
@@ -207,13 +227,15 @@ function App() {
           <section className="pending-card">
             <div className="pending-icon">◴</div>
 
-            <span className="pending-label">REGISTRATION RECEIVED</span>
+            <span className="pending-label">
+              REGISTRATION RECEIVED
+            </span>
 
             <h1>PAYMENT UNDER REVIEW</h1>
 
             <p>
-              Your registration has been successfully submitted. Your ₦5,000
-              payment receipt is now waiting for verification.
+              Your registration has been successfully submitted. Your
+              ₦5,000 payment receipt is now waiting for verification.
             </p>
 
             <div className="pending-box">
@@ -222,17 +244,21 @@ function App() {
               <span>{trackingId}</span>
 
               <small>
-                Save this Tracking ID. You can use it to check your registration
-                status.
+                Save this Tracking ID. You can use it to check your
+                registration status.
               </small>
             </div>
+
             <div className="pending-box">
               <strong>CAMP REGISTRATION NUMBER</strong>
 
-              <span>{registrationNumber}</span>
+              <span>
+                {registrationNumber || "PENDING CONFIRMATION"}
+              </span>
 
               <small>
-                This is your Camp Registration Number. Please save it.
+                Your registration number will be confirmed by the
+                administrator after payment verification.
               </small>
             </div>
 
@@ -254,13 +280,13 @@ function App() {
 
               <div>
                 <b>◯</b>
-                Registration number pending
+                Registration confirmation pending
               </div>
             </div>
 
             <p className="small-note">
-              Your Camp Registration Number has been generated successfully.
-              Please save it for your camp registration.
+              Please save your Tracking ID. The administrator will
+              review your payment and registration.
             </p>
           </section>
         </div>
@@ -281,7 +307,6 @@ function App() {
 
           <div>
             <h3>RCCG RIVERS PROVINCE 25</h3>
-
             <p>Junior Church · December CampOut 2026</p>
           </div>
         </header>
@@ -289,15 +314,22 @@ function App() {
         {/* REGISTRATION TITLE */}
 
         <section className="registration-title">
-          <span className="camp-label">DECEMBER CAMPOUT 2026</span>
+          <span className="camp-label">
+            DECEMBER CAMPOUT 2026
+          </span>
 
           <h1>REGISTRATION FORM</h1>
 
-          <p>Step {step} of 5</p>
+          <p>
+            Step {step} of {steps.length}
+          </p>
 
           <div className="progress">
             {steps.map((_, index) => (
-              <span key={index} className={index + 1 <= step ? "active" : ""} />
+              <span
+                key={index}
+                className={index + 1 <= step ? "active" : ""}
+              />
             ))}
           </div>
         </section>
@@ -314,7 +346,9 @@ function App() {
 
                 <div>
                   <h2>PARTICIPANT INFORMATION</h2>
-                  <p>Tell us about the person attending camp.</p>
+                  <p>
+                    Tell us about the person attending camp.
+                  </p>
                 </div>
               </div>
 
@@ -354,7 +388,9 @@ function App() {
                   type="tel"
                   placeholder="0803 000 0000"
                   value={form.phone}
-                  onChange={(event) => updateField("phone", event.target.value)}
+                  onChange={(event) =>
+                    updateField("phone", event.target.value)
+                  }
                 />
               </div>
 
@@ -364,18 +400,26 @@ function App() {
                 </label>
 
                 <div className="age-list">
-                  {["0–3", "4–5", "6–8", "9–12", "13–15", "16–19", "20+"].map(
-                    (item) => (
-                      <button
-                        type="button"
-                        key={item}
-                        className={age === item ? "age selected" : "age"}
-                        onClick={() => setAge(item)}
-                      >
-                        {item}
-                      </button>
-                    ),
-                  )}
+                  {[
+                    "0–3",
+                    "4–5",
+                    "6–8",
+                    "9–12",
+                    "13–15",
+                    "16–19",
+                    "20+",
+                  ].map((item) => (
+                    <button
+                      type="button"
+                      key={item}
+                      className={
+                        age === item ? "age selected" : "age"
+                      }
+                      onClick={() => setAge(item)}
+                    >
+                      {item}
+                    </button>
+                  ))}
                 </div>
               </div>
             </>
@@ -402,7 +446,10 @@ function App() {
                   placeholder="Enter Zone Name"
                   value={form.churchName}
                   onChange={(event) =>
-                    updateField("churchName", event.target.value)
+                    updateField(
+                      "churchName",
+                      event.target.value
+                    )
                   }
                 />
               </div>
@@ -428,7 +475,10 @@ function App() {
                   placeholder="Coordinator name"
                   value={form.coordinatorName}
                   onChange={(event) =>
-                    updateField("coordinatorName", event.target.value)
+                    updateField(
+                      "coordinatorName",
+                      event.target.value
+                    )
                   }
                 />
               </div>
@@ -441,13 +491,15 @@ function App() {
                   placeholder="0803 000 0000"
                   value={form.coordinatorPhone}
                   onChange={(event) =>
-                    updateField("coordinatorPhone", event.target.value)
+                    updateField(
+                      "coordinatorPhone",
+                      event.target.value
+                    )
                   }
                 />
               </div>
-            </>
 
-             <div className="field">
+              <div className="field">
                 <label>DEPARTMENT</label>
 
                 <input
@@ -455,10 +507,14 @@ function App() {
                   placeholder="Department"
                   value={form.department}
                   onChange={(event) =>
-                    updateField("department", event.target.value)
+                    updateField(
+                      "department",
+                      event.target.value
+                    )
                   }
                 />
               </div>
+            </>
           )}
 
           {/* STEP 3 */}
@@ -470,19 +526,24 @@ function App() {
 
                 <div>
                   <h2>GUARDIAN INFORMATION</h2>
-                  <p>Parent or guardian contact details.</p>
+                  <p>
+                    Parent or guardian contact details.
+                  </p>
                 </div>
               </div>
 
               <div className="field">
-                <label>GUARDIAN  NAME</label>
+                <label>GUARDIAN NAME</label>
 
                 <input
                   type="text"
                   placeholder="Guardian name"
                   value={form.guardianName}
                   onChange={(event) =>
-                    updateField("guardianName", event.target.value)
+                    updateField(
+                      "guardianName",
+                      event.target.value
+                    )
                   }
                 />
               </div>
@@ -495,7 +556,10 @@ function App() {
                   placeholder="Mother, Father, Guardian..."
                   value={form.relationship}
                   onChange={(event) =>
-                    updateField("relationship", event.target.value)
+                    updateField(
+                      "relationship",
+                      event.target.value
+                    )
                   }
                 />
               </div>
@@ -508,7 +572,10 @@ function App() {
                   placeholder="0803 000 0000"
                   value={form.guardianPhone}
                   onChange={(event) =>
-                    updateField("guardianContact", event.target.value)
+                    updateField(
+                      "guardianPhone",
+                      event.target.value
+                    )
                   }
                 />
               </div>
@@ -521,14 +588,16 @@ function App() {
                   placeholder="Emergency phone number"
                   value={form.emergencyContact}
                   onChange={(event) =>
-                    updateField("emergencyContact", event.target.value)
+                    updateField(
+                      "emergencyContact",
+                      event.target.value
+                    )
                   }
                 />
               </div>
             </>
           )}
 
-          
           {/* STEP 4 */}
 
           {step === 4 && (
@@ -538,52 +607,63 @@ function App() {
 
                 <div>
                   <h2>MEDICAL INFORMATION</h2>
-                  <p>Allergies.</p>
+                  <p>Please provide relevant medical information.</p>
                 </div>
               </div>
 
               <div className="field">
-                <label>Disability</label>
+                <label>DISABILITY</label>
 
                 <input
                   type="text"
                   placeholder="Disability"
                   value={form.disability}
                   onChange={(event) =>
-                    updateField("disability", event.target.value)
+                    updateField(
+                      "disability",
+                      event.target.value
+                    )
                   }
                 />
               </div>
 
               <div className="field">
-                <label>Medications</label>
+                <label>MEDICATIONS</label>
 
                 <input
                   type="text"
                   placeholder="Medications"
                   value={form.medications}
                   onChange={(event) =>
-                    updateField("medications", event.target.value)
+                    updateField(
+                      "medications",
+                      event.target.value
+                    )
                   }
                 />
               </div>
 
               <div className="field">
-                <label>SPECIAL NEEDS/DIETARY RESTRICTIONS</label>
+                <label>
+                  SPECIAL NEEDS / DIETARY RESTRICTIONS
+                </label>
 
                 <input
-                  type="tel"
-                  placeholder="Special needs/dietary restrictions"
-                  value={form.specialneeds/dietaryrestrictions}
+                  type="text"
+                  placeholder="Special needs / dietary restrictions"
+                  value={
+                    form.specialNeedsDietaryRestrictions
+                  }
                   onChange={(event) =>
-                    updateField("specialneeds/dietaryrestrictions", event.target.value)
+                    updateField(
+                      "specialNeedsDietaryRestrictions",
+                      event.target.value
+                    )
                   }
                 />
               </div>
             </>
           )}
-
-          {/* STEP 4 */}
 
           {/* STEP 5 */}
 
@@ -594,24 +674,35 @@ function App() {
 
                 <div>
                   <h2>YOUR PHOTO</h2>
-                  <p>Upload a clear photo from your gallery.</p>
+                  <p>
+                    Upload a clear photo from your gallery.
+                  </p>
                 </div>
               </div>
 
               <label className="upload-area">
                 {photo ? (
-                  <img src={photo} alt="Participant" />
+                  <img
+                    src={photo}
+                    alt="Participant"
+                  />
                 ) : (
                   <>
                     <div className="upload-icon">↑</div>
 
                     <strong>Upload Your Photo</strong>
 
-                    <span>Choose a photo from your gallery</span>
+                    <span>
+                      Choose a photo from your gallery
+                    </span>
                   </>
                 )}
 
-                <input type="file" accept="image/*" onChange={handlePhoto} />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhoto}
+                />
               </label>
             </>
           )}
@@ -625,7 +716,9 @@ function App() {
 
                 <div>
                   <h2>PAYMENT VERIFICATION</h2>
-                  <p>Pay ₦5,000 and upload your payment receipt.</p>
+                  <p>
+                    Pay ₦5,000 and upload your payment receipt.
+                  </p>
                 </div>
               </div>
 
@@ -643,19 +736,25 @@ function App() {
 
                   <div>
                     <strong>PAYMENT ACCOUNT</strong>
-                    <p>Make your payment using the details below.</p>
+                    <p>
+                      Make your payment using the details below.
+                    </p>
                   </div>
                 </div>
 
                 <div className="account-details">
                   <div className="account-row">
                     <span>ACCOUNT NAME</span>
-                    <strong>Province 25 Junior Church</strong>
+                    <strong>
+                      Province 25 Junior Church
+                    </strong>
                   </div>
 
                   <div className="account-row">
                     <span>ACCOUNT NUMBER</span>
-                    <strong className="account-number">2010106647</strong>
+                    <strong className="account-number">
+                      2010106647
+                    </strong>
                   </div>
 
                   <div className="account-row">
@@ -665,7 +764,9 @@ function App() {
 
                   <div className="account-row">
                     <span>BANK NAME</span>
-                    <strong>FIRST CITY MONUMENT BANK</strong>
+                    <strong>
+                      FIRST CITY MONUMENT BANK
+                    </strong>
                   </div>
                 </div>
 
@@ -673,15 +774,17 @@ function App() {
                   <strong>⚠ PAYMENT INSTRUCTION</strong>
 
                   <p>
-                    REGULAR BANKS AND OPAY ARE ALLOWED. OTHER MICROFINANCE BANKS
-                    CANNOT TRANSFER TO THIS ACCOUNT - E.G. MONIEPOINT, KUDA,
-                    PALMPAY ETC. ADD YOUR FULL NAME AND AREA WHEN TRANSFERRING.
-                    THANK YOU.
+                    REGULAR BANKS AND OPAY ARE ALLOWED.
+                    OTHER MICROFINANCE BANKS CANNOT TRANSFER
+                    TO THIS ACCOUNT - E.G. MONIEPOINT, KUDA,
+                    PALMPAY ETC. ADD YOUR FULL NAME AND AREA
+                    WHEN TRANSFERRING. THANK YOU.
                   </p>
 
                   <small>
-                    Please make sure your payment is made to the account details
-                    shown above before uploading your receipt.
+                    Please make sure your payment is made to
+                    the account details shown above before
+                    uploading your receipt.
                   </small>
                 </div>
               </div>
@@ -695,10 +798,14 @@ function App() {
                   <div className="upload-icon">↑</div>
 
                   <strong>
-                    {receipt ? receipt.name : "Upload Payment Receipt"}
+                    {receipt
+                      ? receipt.name
+                      : "Upload Payment Receipt"}
                   </strong>
 
-                  <span>Select the receipt from your gallery</span>
+                  <span>
+                    Select the receipt from your gallery
+                  </span>
 
                   <input
                     type="file"
@@ -711,11 +818,14 @@ function App() {
               <div className="important-notice">
                 <strong>IMPORTANT</strong>
 
-                <p>Your registration number will NOT be generated yet.</p>
+                <p>
+                  Your registration number will NOT be
+                  generated until payment is verified.
+                </p>
 
                 <p>
-                  An administrator must first confirm that your ₦5,000 payment
-                  is valid.
+                  An administrator must first confirm that
+                  your ₦5,000 payment is valid.
                 </p>
               </div>
             </>
@@ -725,24 +835,34 @@ function App() {
 
           <div className="buttons">
             {step > 1 && (
-              <button type="button" className="back" onClick={previousStep}>
+              <button
+                type="button"
+                className="back"
+                onClick={previousStep}
+                disabled={submitting}
+              >
                 ← Back
               </button>
             )}
 
-            {step < 5 ? (
-              <button type="button" className="next" onClick={nextStep}>
+            {step < 6 ? (
+              <button
+                type="button"
+                className="next"
+                onClick={nextStep}
+                disabled={submitting}
+              >
                 Continue →
               </button>
             ) : (
               <button
                 type="button"
-                className="submit"
+                className="next"
                 onClick={submitRegistration}
                 disabled={submitting}
               >
                 {submitting
-                  ? "SUBMITTING REGISTRATION..."
+                  ? "SUBMITTING..."
                   : "SUBMIT REGISTRATION"}
               </button>
             )}
