@@ -12,6 +12,16 @@ const steps = [
   "Payment",
 ];
 
+const AGE_GROUPS = [
+  "0–3",
+  "4–5",
+  "6–8",
+  "9–12",
+  "13–15",
+  "16–19",
+  "20+",
+];
+
 function App() {
   if (window.location.pathname === "/admin") {
     return <Admin />;
@@ -19,11 +29,14 @@ function App() {
 
   const [step, setStep] = useState(1);
   const [age, setAge] = useState("");
+
   const [photo, setPhoto] = useState(null);
   const [photoFile, setPhotoFile] = useState(null);
   const [receipt, setReceipt] = useState(null);
+
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
   const [trackingId, setTrackingId] = useState("");
   const [registrationNumber, setRegistrationNumber] = useState("");
 
@@ -56,39 +69,72 @@ function App() {
   };
 
   const nextStep = () => {
+    if (step === 1) {
+      if (!form.fullName.trim()) {
+        alert("Please enter the participant's full name.");
+        return;
+      }
+
+      if (!form.phone.trim()) {
+        alert("Please enter the participant's phone number.");
+        return;
+      }
+
+      if (!age) {
+        alert("Please select the participant's age.");
+        return;
+      }
+    }
+
     if (step < 6) {
-      setStep(step + 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setStep((current) => current + 1);
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     }
   };
 
   const previousStep = () => {
     if (step > 1) {
-      setStep(step - 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      setStep((current) => current - 1);
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     }
   };
 
   const handlePhoto = (event) => {
     const file = event.target.files?.[0];
 
-    if (file) {
-      setPhotoFile(file);
-      setPhoto(URL.createObjectURL(file));
+    if (!file) {
+      return;
     }
+
+    setPhotoFile(file);
+    setPhoto(URL.createObjectURL(file));
   };
 
   const handleReceipt = (event) => {
     const file = event.target.files?.[0];
 
-    if (file) {
-      setReceipt(file);
+    if (!file) {
+      return;
     }
+
+    setReceipt(file);
   };
 
   const uploadFile = async (file, folder) => {
+    if (!file) {
+      throw new Error(`Missing file for ${folder} upload.`);
+    }
+
     const extension = file.name.includes(".")
-      ? file.name.split(".").pop()
+      ? file.name.split(".").pop().toLowerCase()
       : "jpg";
 
     const fileName = `${folder}/${crypto.randomUUID()}.${extension}`;
@@ -108,13 +154,26 @@ function App() {
       .from("camp-files")
       .getPublicUrl(fileName);
 
+    if (!data?.publicUrl) {
+      throw new Error(`Could not create public URL for ${folder}.`);
+    }
+
     return data.publicUrl;
   };
 
+  const createTrackingId = () => {
+    const timestamp = Date.now().toString(36).toUpperCase();
+
+    const randomPart = Math.random()
+      .toString(36)
+      .substring(2, 7)
+      .toUpperCase();
+
+    return `BG-${timestamp}-${randomPart}`;
+  };
+
   const submitRegistration = async () => {
-    if (!receipt) {
-      alert("Please upload your ₦5,000 payment receipt first.");
-      setStep(6);
+    if (submitting) {
       return;
     }
 
@@ -142,19 +201,34 @@ function App() {
       return;
     }
 
-    if (submitting) {
+    if (!receipt) {
+      alert("Please upload your ₦5,000 payment receipt.");
+      setStep(6);
       return;
     }
 
     setSubmitting(true);
 
     try {
-      const photoUrl = await uploadFile(photoFile, "photos");
-      const receiptUrl = await uploadFile(receipt, "receipts");
+      const newTrackingId = createTrackingId();
 
-      const { data: registration, error } = await supabase
+      // Upload participant photo
+      const photoUrl = await uploadFile(
+        photoFile,
+        "photos"
+      );
+
+      // Upload payment receipt
+      const receiptUrl = await uploadFile(
+        receipt,
+        "receipts"
+      );
+
+      // Save registration
+      const { error } = await supabase
         .from("registrations")
         .insert({
+          tracking_id: newTrackingId,
           registration_number: null,
 
           full_name: form.fullName.trim(),
@@ -184,22 +258,44 @@ function App() {
           payment_status: "pending",
           registration_status: "pending",
           confirmed_at: null,
-        })
-        .select("tracking_id, registration_number")
-        .single();
+        });
 
       if (error) {
-        throw error;
+        console.error("REGISTRATION ERROR:", error);
+
+        throw new Error(
+          `${error.message || "Registration failed."}${
+            error.code
+              ? `\n\nCode: ${error.code}`
+              : ""
+          }${
+            error.details
+              ? `\n\nDetails: ${error.details}`
+              : ""
+          }${
+            error.hint
+              ? `\n\nHint: ${error.hint}`
+              : ""
+          }`
+        );
       }
 
-      setTrackingId(registration.tracking_id);
-      setRegistrationNumber(registration.registration_number);
+      setTrackingId(newTrackingId);
+      setRegistrationNumber("");
       setSubmitted(true);
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
     } catch (error) {
-      console.error("Registration submission error:", error);
+      console.error(
+        "Registration submission error:",
+        error
+      );
 
       alert(
-        `Registration could not be submitted.\n\n${
+        `REGISTRATION COULD NOT BE SUBMITTED\n\n${
           error?.message || "Please try again."
         }`
       );
@@ -220,12 +316,14 @@ function App() {
 
             <div>
               <h3>RCCG RIVERS PROVINCE 25</h3>
-              <p>Junior Church · December CampOut 2026</p>
+              <p>
+                Junior Church · December CampOut 2026
+              </p>
             </div>
           </header>
 
           <section className="pending-card">
-            <div className="pending-icon">◴</div>
+            <div className="pending-icon">✓</div>
 
             <span className="pending-label">
               REGISTRATION RECEIVED
@@ -234,8 +332,9 @@ function App() {
             <h1>PAYMENT UNDER REVIEW</h1>
 
             <p>
-              Your registration has been successfully submitted. Your
-              ₦5,000 payment receipt is now waiting for verification.
+              Your registration has been successfully
+              submitted. Your ₦5,000 payment receipt is now
+              waiting for verification.
             </p>
 
             <div className="pending-box">
@@ -244,21 +343,25 @@ function App() {
               <span>{trackingId}</span>
 
               <small>
-                Save this Tracking ID. You can use it to check your
-                registration status.
+                Save this Tracking ID. You can use it to
+                check your registration status.
               </small>
             </div>
 
             <div className="pending-box">
-              <strong>CAMP REGISTRATION NUMBER</strong>
+              <strong>
+                CAMP REGISTRATION NUMBER
+              </strong>
 
               <span>
-                {registrationNumber || "PENDING CONFIRMATION"}
+                {registrationNumber ||
+                  "PENDING CONFIRMATION"}
               </span>
 
               <small>
-                Your registration number will be confirmed by the
-                administrator after payment verification.
+                Your Camp Registration Number will be
+                generated after the administrator verifies
+                your payment.
               </small>
             </div>
 
@@ -285,8 +388,8 @@ function App() {
             </div>
 
             <p className="small-note">
-              Please save your Tracking ID. The administrator will
-              review your payment and registration.
+              Please save your Tracking ID. The administrator
+              will review your payment and registration.
             </p>
           </section>
         </div>
@@ -300,18 +403,16 @@ function App() {
       <div className="background-glow blue"></div>
 
       <div className="register-wrapper">
-        {/* TOP BRAND */}
-
         <header className="topbar">
           <div className="r-logo">R</div>
 
           <div>
             <h3>RCCG RIVERS PROVINCE 25</h3>
-            <p>Junior Church · December CampOut 2026</p>
+            <p>
+              Junior Church · December CampOut 2026
+            </p>
           </div>
         </header>
-
-        {/* REGISTRATION TITLE */}
 
         <section className="registration-title">
           <span className="camp-label">
@@ -328,26 +429,30 @@ function App() {
             {steps.map((_, index) => (
               <span
                 key={index}
-                className={index + 1 <= step ? "active" : ""}
+                className={
+                  index + 1 <= step
+                    ? "active"
+                    : ""
+                }
               />
             ))}
           </div>
         </section>
 
-        {/* FORM CARD */}
-
         <section className="form-card">
-          {/* STEP 1 */}
-
           {step === 1 && (
             <>
               <div className="section-heading">
                 <div className="number">1</div>
 
                 <div>
-                  <h2>PARTICIPANT INFORMATION</h2>
+                  <h2>
+                    PARTICIPANT INFORMATION
+                  </h2>
+
                   <p>
-                    Tell us about the person attending camp.
+                    Tell us about the person attending
+                    camp.
                   </p>
                 </div>
               </div>
@@ -362,7 +467,10 @@ function App() {
                   placeholder="Enter full name"
                   value={form.fullName}
                   onChange={(event) =>
-                    updateField("fullName", event.target.value)
+                    updateField(
+                      "fullName",
+                      event.target.value
+                    )
                   }
                 />
               </div>
@@ -374,7 +482,10 @@ function App() {
                   placeholder="Enter your address"
                   value={form.address}
                   onChange={(event) =>
-                    updateField("address", event.target.value)
+                    updateField(
+                      "address",
+                      event.target.value
+                    )
                   }
                 />
               </div>
@@ -389,7 +500,10 @@ function App() {
                   placeholder="0803 000 0000"
                   value={form.phone}
                   onChange={(event) =>
-                    updateField("phone", event.target.value)
+                    updateField(
+                      "phone",
+                      event.target.value
+                    )
                   }
                 />
               </div>
@@ -400,22 +514,18 @@ function App() {
                 </label>
 
                 <div className="age-list">
-                  {[
-                    "0–3",
-                    "4–5",
-                    "6–8",
-                    "9–12",
-                    "13–15",
-                    "16–19",
-                    "20+",
-                  ].map((item) => (
+                  {AGE_GROUPS.map((item) => (
                     <button
                       type="button"
                       key={item}
                       className={
-                        age === item ? "age selected" : "age"
+                        age === item
+                          ? "age selected"
+                          : "age"
                       }
-                      onClick={() => setAge(item)}
+                      onClick={() =>
+                        setAge(item)
+                      }
                     >
                       {item}
                     </button>
@@ -425,16 +535,19 @@ function App() {
             </>
           )}
 
-          {/* STEP 2 */}
-
           {step === 2 && (
             <>
               <div className="section-heading">
                 <div className="number">2</div>
 
                 <div>
-                  <h2>CHURCH INFORMATION</h2>
-                  <p>Tell us about your church.</p>
+                  <h2>
+                    CHURCH INFORMATION
+                  </h2>
+
+                  <p>
+                    Tell us about your church.
+                  </p>
                 </div>
               </div>
 
@@ -462,13 +575,18 @@ function App() {
                   placeholder="Enter parish name"
                   value={form.parish}
                   onChange={(event) =>
-                    updateField("parish", event.target.value)
+                    updateField(
+                      "parish",
+                      event.target.value
+                    )
                   }
                 />
               </div>
 
               <div className="field">
-                <label>COORDINATOR NAME</label>
+                <label>
+                  COORDINATOR NAME
+                </label>
 
                 <input
                   type="text"
@@ -484,7 +602,9 @@ function App() {
               </div>
 
               <div className="field">
-                <label>COORDINATOR PHONE</label>
+                <label>
+                  COORDINATOR PHONE
+                </label>
 
                 <input
                   type="tel"
@@ -517,15 +637,16 @@ function App() {
             </>
           )}
 
-          {/* STEP 3 */}
-
           {step === 3 && (
             <>
               <div className="section-heading">
                 <div className="number">3</div>
 
                 <div>
-                  <h2>GUARDIAN INFORMATION</h2>
+                  <h2>
+                    GUARDIAN INFORMATION
+                  </h2>
+
                   <p>
                     Parent or guardian contact details.
                   </p>
@@ -598,16 +719,20 @@ function App() {
             </>
           )}
 
-          {/* STEP 4 */}
-
           {step === 4 && (
             <>
               <div className="section-heading">
                 <div className="number">4</div>
 
                 <div>
-                  <h2>MEDICAL INFORMATION</h2>
-                  <p>Please provide relevant medical information.</p>
+                  <h2>
+                    MEDICAL INFORMATION
+                  </h2>
+
+                  <p>
+                    Provide relevant medical
+                    information.
+                  </p>
                 </div>
               </div>
 
@@ -665,8 +790,6 @@ function App() {
             </>
           )}
 
-          {/* STEP 5 */}
-
           {step === 5 && (
             <>
               <div className="section-heading">
@@ -674,8 +797,10 @@ function App() {
 
                 <div>
                   <h2>YOUR PHOTO</h2>
+
                   <p>
-                    Upload a clear photo from your gallery.
+                    Upload a clear photo from your
+                    gallery.
                   </p>
                 </div>
               </div>
@@ -688,12 +813,17 @@ function App() {
                   />
                 ) : (
                   <>
-                    <div className="upload-icon">↑</div>
+                    <div className="upload-icon">
+                      ↑
+                    </div>
 
-                    <strong>Upload Your Photo</strong>
+                    <strong>
+                      Upload Your Photo
+                    </strong>
 
                     <span>
-                      Choose a photo from your gallery
+                      Choose a photo from your
+                      gallery
                     </span>
                   </>
                 )}
@@ -707,23 +837,27 @@ function App() {
             </>
           )}
 
-          {/* STEP 6 */}
-
           {step === 6 && (
             <>
               <div className="section-heading">
                 <div className="number">6</div>
 
                 <div>
-                  <h2>PAYMENT VERIFICATION</h2>
+                  <h2>
+                    PAYMENT VERIFICATION
+                  </h2>
+
                   <p>
-                    Pay ₦5,000 and upload your payment receipt.
+                    Pay ₦5,000 and upload your
+                    payment receipt.
                   </p>
                 </div>
               </div>
 
               <div className="payment-card">
-                <span>CAMPOUT REGISTRATION FEE</span>
+                <span>
+                  CAMPOUT REGISTRATION FEE
+                </span>
 
                 <strong>₦5,000</strong>
 
@@ -732,12 +866,18 @@ function App() {
 
               <div className="account-card">
                 <div className="account-header">
-                  <span className="account-icon">₦</span>
+                  <span className="account-icon">
+                    ₦
+                  </span>
 
                   <div>
-                    <strong>PAYMENT ACCOUNT</strong>
+                    <strong>
+                      PAYMENT ACCOUNT
+                    </strong>
+
                     <p>
-                      Make your payment using the details below.
+                      Make your payment using the
+                      details below.
                     </p>
                   </div>
                 </div>
@@ -745,13 +885,17 @@ function App() {
                 <div className="account-details">
                   <div className="account-row">
                     <span>ACCOUNT NAME</span>
+
                     <strong>
                       Province 25 Junior Church
                     </strong>
                   </div>
 
                   <div className="account-row">
-                    <span>ACCOUNT NUMBER</span>
+                    <span>
+                      ACCOUNT NUMBER
+                    </span>
+
                     <strong className="account-number">
                       2010106647
                     </strong>
@@ -759,11 +903,13 @@ function App() {
 
                   <div className="account-row">
                     <span>BANK</span>
+
                     <strong>FCMB</strong>
                   </div>
 
                   <div className="account-row">
                     <span>BANK NAME</span>
+
                     <strong>
                       FIRST CITY MONUMENT BANK
                     </strong>
@@ -771,20 +917,25 @@ function App() {
                 </div>
 
                 <div className="transfer-warning">
-                  <strong>⚠ PAYMENT INSTRUCTION</strong>
+                  <strong>
+                    ⚠ PAYMENT INSTRUCTION
+                  </strong>
 
                   <p>
-                    REGULAR BANKS AND OPAY ARE ALLOWED.
-                    OTHER MICROFINANCE BANKS CANNOT TRANSFER
-                    TO THIS ACCOUNT - E.G. MONIEPOINT, KUDA,
-                    PALMPAY ETC. ADD YOUR FULL NAME AND AREA
-                    WHEN TRANSFERRING. THANK YOU.
+                    REGULAR BANKS AND OPAY ARE
+                    ALLOWED. OTHER MICROFINANCE
+                    BANKS CANNOT TRANSFER TO THIS
+                    ACCOUNT - E.G. MONIEPOINT, KUDA,
+                    PALMPAY ETC. ADD YOUR FULL NAME
+                    AND AREA WHEN TRANSFERRING. THANK
+                    YOU.
                   </p>
 
                   <small>
-                    Please make sure your payment is made to
-                    the account details shown above before
-                    uploading your receipt.
+                    Please make sure your payment is
+                    made to the account details shown
+                    above before uploading your
+                    receipt.
                   </small>
                 </div>
               </div>
@@ -795,7 +946,9 @@ function App() {
                 </label>
 
                 <label className="receipt-upload">
-                  <div className="upload-icon">↑</div>
+                  <div className="upload-icon">
+                    ↑
+                  </div>
 
                   <strong>
                     {receipt
@@ -804,7 +957,8 @@ function App() {
                   </strong>
 
                   <span>
-                    Select the receipt from your gallery
+                    Select the receipt from your
+                    gallery
                   </span>
 
                   <input
@@ -819,19 +973,18 @@ function App() {
                 <strong>IMPORTANT</strong>
 
                 <p>
-                  Your registration number will NOT be
-                  generated until payment is verified.
+                  Your registration number will NOT
+                  be generated until payment is
+                  verified.
                 </p>
 
                 <p>
-                  An administrator must first confirm that
-                  your ₦5,000 payment is valid.
+                  An administrator must first confirm
+                  that your ₦5,000 payment is valid.
                 </p>
               </div>
             </>
           )}
-
-          {/* BUTTONS */}
 
           <div className="buttons">
             {step > 1 && (
@@ -845,7 +998,7 @@ function App() {
               </button>
             )}
 
-            {step < 6 ? (
+            {step < 6 && (
               <button
                 type="button"
                 className="next"
@@ -854,10 +1007,12 @@ function App() {
               >
                 Continue →
               </button>
-            ) : (
+            )}
+
+            {step === 6 && (
               <button
                 type="button"
-                className="next"
+                className="submit"
                 onClick={submitRegistration}
                 disabled={submitting}
               >

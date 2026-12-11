@@ -1,0 +1,386 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+* {
+  box-sizing: border-box;
+}
+
+.register-screen {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(87, 105, 255, 0.18), transparent 30%),
+    radial-gradient(circle at 90% 10%, rgba(157, 92, 255, 0.16), transparent 30%),
+    #07080c;
+  color: #f5f7fb;
+  font-family: "DM Sans", sans-serif;
+  padding-bottom: 60px;
+}
+
+.register-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #858b9b;
+  background: #07080c;
+}
+
+.register-unauthorized {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px;
+  background: #07080c;
+}
+
+.register-mark {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6878ff, #9b6cff);
+  color: white;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(104, 120, 255, 0.25);
+}
+
+.register-kicker {
+  margin: 0 0 10px;
+  color: #7d89ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.register-shell {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.register-topbar {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.register-back {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  color: #b8bdc9;
+  padding: 10px 15px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.register-back:hover {
+  color: white;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.register-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.register-brand::after {
+  content: "CAMP CONTROL";
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.register-secure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #858b9b;
+  font-size: 12px;
+}
+
+.secure-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #55d6a3;
+  box-shadow: 0 0 14px rgba(85, 214, 163, 0.8);
+}
+
+.register-main {
+  padding: 70px 0;
+}
+
+.register-intro {
+  margin-bottom: 42px;
+}
+
+.register-intro h1 {
+  max-width: 850px;
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(48px, 7vw, 82px);
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+}
+
+.register-description {
+  max-width: 620px;
+  margin: 24px 0 0;
+  color: #858b9b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.register-number {
+  margin-top: 22px;
+  color: #696f7d;
+  font-size: 12px;
+}
+
+.register-error {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 95, 109, 0.25);
+  border-radius: 12px;
+  background: rgba(255, 95, 109, 0.08);
+  color: #ff9da6;
+  font-size: 13px;
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.register-card,
+.register-payment-card {
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.055),
+      rgba(255, 255, 255, 0.02)
+    );
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(20px);
+}
+
+.register-card-heading {
+  margin-bottom: 24px;
+}
+
+.register-card-heading h2 {
+  margin: 0 0 7px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 20px;
+}
+
+.register-card-heading p {
+  margin: 0;
+  color: #777e8e;
+  font-size: 13px;
+}
+
+.register-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-wide,
+.field-full {
+  grid-column: 1 / -1;
+}
+
+.field span,
+.field label {
+  color: #aeb4c1;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  outline: none;
+  background: rgba(0, 0, 0, 0.25);
+  color: #f5f7fb;
+  font-family: inherit;
+  font-size: 14px;
+  transition: 0.2s ease;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: #555b68;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: rgba(104, 120, 255, 0.8);
+  box-shadow: 0 0 0 4px rgba(104, 120, 255, 0.08);
+}
+
+.field select option {
+  background: #111218;
+  color: white;
+}
+
+.field textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.register-payment-card {
+  padding: 26px 30px;
+}
+
+.payment-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.payment-options label {
+  cursor: pointer;
+}
+
+.payment-options input {
+  display: none;
+}
+
+.payment-options label > div {
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.025);
+  transition: 0.2s ease;
+}
+
+.payment-options label:hover > div {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.payment-options input:checked + div {
+  border-color: #7282ff;
+  background: rgba(114, 130, 255, 0.1);
+  box-shadow: 0 0 25px rgba(114, 130, 255, 0.1);
+}
+
+.register-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 5px;
+}
+
+.register-cancel,
+.register-submit {
+  padding: 14px 22px;
+  border-radius: 12px;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.register-cancel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #aeb4c1;
+}
+
+.register-cancel:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+
+.register-submit {
+  border: none;
+  color: white;
+  background: linear-gradient(135deg, #6878ff, #9b6cff);
+  box-shadow: 0 12px 35px rgba(104, 120, 255, 0.25);
+}
+
+.register-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 40px rgba(104, 120, 255, 0.35);
+}
+
+.register-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 700px) {
+  .register-shell {
+    padding: 0 16px;
+  }
+
+  .register-topbar {
+    height: 70px;
+  }
+
+  .register-secure {
+    display: none;
+  }
+
+  .register-main {
+    padding: 45px 0;
+  }
+
+  .register-intro h1 {
+    font-size: 48px;
+  }
+
+  .register-grid,
+  .payment-options {
+    grid-template-columns: 1fr;
+  }
+
+  .field-wide,
+  .field-full {
+    grid-column: auto;
+  }
+
+  .register-card,
+  .register-payment-card {
+    padding: 20px;
+  }
+
+  .register-footer {
+    flex-direction: column;
+  }
+
+  .register-cancel,
+  .register-submit {
+    width: 100%;
+  }
+}
