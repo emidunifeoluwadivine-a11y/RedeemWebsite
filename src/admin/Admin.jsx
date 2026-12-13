@@ -922,7 +922,15 @@ alert("CONFIRM ERROR: " + confirmError.message);
         src={selectedRegistration.receipt_url}
         alt="Payment receipt"
         onError={(e) => (e.currentTarget.style.display = "none")}
-        style={{ width: "100%", borderRadius: 12, marginTop: 10 }}
+       style={{
+  width: "100%",
+  height: "auto",
+  maxHeight: "none",
+  objectFit: "contain",
+  display: "block",
+  borderRadius: 12,
+  marginTop: 10,
+}}
       />
     </>
   ) : (
