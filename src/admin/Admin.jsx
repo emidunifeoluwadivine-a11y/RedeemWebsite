@@ -97,6 +97,7 @@ function Admin() {
 
     if (confirmError) {
       setError(confirmError.message);
+alert("CONFIRM ERROR: " + confirmError.message);
       return;
     }
 
@@ -115,15 +116,17 @@ function Admin() {
     }
   }
 
-  async function rejectRegistration(id) {
+   async function rejectRegistration(id) {
     setError("");
+
+    const ok = window.confirm(
+      "Reject and permanently DELETE this registration? This cannot be undone."
+    );
+    if (!ok) return;
 
     const { error: rejectError } = await supabase
       .from("registrations")
-      .update({
-        payment_status: "rejected",
-        registration_status: "rejected",
-      })
+      .delete()
       .eq("id", id);
 
     if (rejectError) {
@@ -903,6 +906,43 @@ function Admin() {
                   </div>
 
                 </div>
+                <div className="admin-detail-section wide">
+  <span>PAYMENT RECEIPT</span>
+  {selectedRegistration.receipt_url ? (
+    <>
+      <a
+        href={selectedRegistration.receipt_url}
+        target="_blank"
+        rel="noreferrer"
+        style={{ color: "#8b9bff", fontWeight: 700 }}
+      >
+        Open full receipt ↗
+      </a>
+      <img
+        src={selectedRegistration.receipt_url}
+        alt="Payment receipt"
+        onError={(e) => (e.currentTarget.style.display = "none")}
+        style={{ width: "100%", borderRadius: 12, marginTop: 10 }}
+      />
+    </>
+  ) : (
+    <strong>No receipt uploaded</strong>
+  )}
+</div>
+
+<div className="admin-detail-section wide">
+  <span>PASSPORT PHOTO</span>
+  {selectedRegistration.photo_url ? (
+    <img
+      src={selectedRegistration.photo_url}
+      alt="Camper"
+      onError={(e) => (e.currentTarget.style.display = "none")}
+      style={{ width: 140, borderRadius: 12, marginTop: 10 }}
+    />
+  ) : (
+    <strong>No photo</strong>
+  )}
+</div>
 
                 <div className="admin-actions">
 

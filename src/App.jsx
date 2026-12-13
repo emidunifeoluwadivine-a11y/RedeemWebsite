@@ -1,3 +1,4 @@
+import Check from "./Check";
 import React, { useState } from "react";
 import Admin from "./admin/Admin";
 import "./App.css";
@@ -25,6 +26,7 @@ const AGE_GROUPS = [
 function App() {
   if (window.location.pathname === "/admin") {
     return <Admin />;
+    if (window.location.pathname === "/check") return <Check />;
   }
 
   const [step, setStep] = useState(1);
@@ -280,8 +282,14 @@ function App() {
         );
       }
 
+          const { data: info } = await supabase.rpc("check_registration", {
+        p_tracking: newTrackingId,
+      });
+
       setTrackingId(newTrackingId);
-      setRegistrationNumber("");
+      setRegistrationNumber(
+        info && info[0] ? info[0].registration_number || "" : ""
+      );
       setSubmitted(true);
 
       window.scrollTo({
@@ -358,10 +366,11 @@ function App() {
                   "PENDING CONFIRMATION"}
               </span>
 
-              <small>
-                Your Camp Registration Number will be
-                generated after the administrator verifies
-                your payment.
+                         <small>
+                Please save this number. Your payment receipt
+                will still be verified by the administrator,
+                and a number may be cancelled if the payment
+                cannot be verified.
               </small>
             </div>
 
