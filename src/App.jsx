@@ -1,4 +1,4 @@
-import Check from "./Check";
+import Check from "./check";
 import React, { useState } from "react";
 import Admin from "./admin/Admin";
 import "./App.css";
